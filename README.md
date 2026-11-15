@@ -2,6 +2,10 @@
 
 A standalone browser version of Snake with apples, score tracking, timed blue bonus balls, and a menu.
 
+## Live demo
+
+Play online: https://terminal-snake-web.vercel.app/
+
 ## Run locally
 
 Open `index.html` directly in a browser, or start a local web server from this directory:
