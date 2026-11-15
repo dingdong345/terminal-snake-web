@@ -1,8 +1,8 @@
 # Terminal Snake Web
 
-A standalone browser version of Snake with apples, score tracking, timed blue bonus balls, and a menu.
+A standalone browser version of Snake with apples, score tracking, timed blue bonus balls, a menu, and phone-friendly touch controls.
 
-## Play it now
+## Live demo
 
 Play online: https://terminal-snake-web.vercel.app/
 
@@ -17,6 +17,10 @@ python3 -m http.server
 Then visit <http://localhost:8000>.
 
 ## Controls
+
+On phones and other touch devices, use the on-screen directional buttons.
+
+On desktop:
 
 - **WASD** or **arrow keys**: Move
 - **E** or **Enter**: Start the game
