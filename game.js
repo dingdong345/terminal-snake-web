@@ -128,15 +128,13 @@ function tick() {
   if (bonus && Date.now() >= bonus.expiresAt) bonus = null;
   direction = nextDirection;
   const head = snake[0];
-  const newHead = { x: head.x + direction.x, y: head.y + direction.y };
-  const hitsWall =
-    newHead.x < 0 ||
-    newHead.x >= gridSize ||
-    newHead.y < 0 ||
-    newHead.y >= gridSize;
+  const newHead = {
+    x: (head.x + direction.x + gridSize) % gridSize,
+    y: (head.y + direction.y + gridSize) % gridSize,
+  };
   const hitsSelf = snake.some((part) => part.x === newHead.x && part.y === newHead.y);
 
-  if (hitsWall || hitsSelf) {
+  if (hitsSelf) {
     endGame();
     return;
   }
