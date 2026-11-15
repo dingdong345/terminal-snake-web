@@ -2,7 +2,7 @@
 
 A standalone browser version of Snake with apples, score tracking, timed blue bonus balls, and a menu.
 
-## Live demo
+## Play it now
 
 Play online: https://terminal-snake-web.vercel.app/
 
