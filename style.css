@@ -77,3 +77,24 @@ button:focus {
 .overlay p {
   color: #b7c5cf;
 }
+
+.mobile-controls {
+  display: none;
+  margin-top: 1rem;
+}
+
+.mobile-controls button {
+  min-width: 4.5rem;
+  margin: 0.15rem;
+}
+
+body.touch-device .mobile-controls {
+  display: block;
+}
+
+@media (max-width: 480px) {
+  .mobile-controls button {
+    min-width: 4rem;
+    padding: 0.8rem 0.5rem;
+  }
+}

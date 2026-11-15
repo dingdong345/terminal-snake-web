@@ -28,6 +28,10 @@ let score;
 let nextBonusScore;
 let gameTimer;
 let gameState = "menu";
+const isTouchDevice =
+  window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+
+if (isTouchDevice) document.body.classList.add("touch-device");
 
 function randomPosition() {
   return {
@@ -173,10 +177,22 @@ function showMenu() {
   menu.classList.remove("hidden");
 }
 
+function changeDirection(key) {
+  if (gameState !== "playing" || !directions[key]) return;
+  const newDirection = directions[key];
+  if (newDirection.x !== -direction.x || newDirection.y !== -direction.y) {
+    nextDirection = newDirection;
+  }
+}
+
 document.querySelector("#start-button").addEventListener("click", startGame);
 document.querySelector("#restart-button").addEventListener("click", startGame);
 document.querySelector("#menu-button").addEventListener("click", showMenu);
 document.querySelector("#quit-button").addEventListener("click", showMenu);
+
+document.querySelectorAll("[data-direction]").forEach((button) => {
+  button.addEventListener("click", () => changeDirection(button.dataset.direction));
+});
 
 document.addEventListener("keydown", (event) => {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
@@ -192,10 +208,7 @@ document.addEventListener("keydown", (event) => {
     return;
   }
   if (directions[key]) {
-    const newDirection = directions[key];
-    if (newDirection.x !== -direction.x || newDirection.y !== -direction.y) {
-      nextDirection = newDirection;
-    }
+    changeDirection(key);
     event.preventDefault();
   }
 });
