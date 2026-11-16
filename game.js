@@ -8,6 +8,7 @@ const gameOver = document.querySelector("#game-over");
 const finalScore = document.querySelector("#final-score");
 const batchButton = document.querySelector("#batch-button");
 const classicButton = document.querySelector("#classic-button");
+const desktopControls = document.querySelector("#desktop-controls");
 
 const gridSize = 24;
 const batchAppleCount = 10;
@@ -40,6 +41,16 @@ const isTouchDevice =
   window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
 
 if (isTouchDevice) document.body.classList.add("touch-device");
+
+function updateDesktopControls() {
+  const controls = {
+    menu: "<strong>Keys:</strong> E/Enter modes · Q/Esc menu",
+    "mode-menu": "<strong>Keys:</strong> Arrows + Enter choose · 1/2 modes · Q/Esc back",
+    playing: "<strong>Keys:</strong> WASD/Arrows move · M menu",
+    "game-over": "<strong>Keys:</strong> R restart · M menu · Q/Esc menu",
+  };
+  desktopControls.innerHTML = controls[gameState];
+}
 
 function randomPosition() {
   return {
@@ -173,6 +184,7 @@ function draw() {
 function endGame() {
   clearInterval(gameTimer);
   gameState = "game-over";
+  updateDesktopControls();
   finalScore.textContent = `Score: ${score}`;
   gameOver.classList.remove("hidden");
 }
@@ -237,6 +249,7 @@ function startGame(mode = gameMode) {
   modeMenu.classList.add("hidden");
   gameOver.classList.add("hidden");
   gameState = "playing";
+  updateDesktopControls();
   draw();
   clearInterval(gameTimer);
   gameTimer = setInterval(tick, 120);
@@ -245,6 +258,7 @@ function startGame(mode = gameMode) {
 function showMenu() {
   clearInterval(gameTimer);
   gameState = "menu";
+  updateDesktopControls();
   gameOver.classList.add("hidden");
   modeMenu.classList.add("hidden");
   menu.classList.remove("hidden");
@@ -253,6 +267,7 @@ function showMenu() {
 function showModeMenu() {
   clearInterval(gameTimer);
   gameState = "mode-menu";
+  updateDesktopControls();
   menu.classList.add("hidden");
   gameOver.classList.add("hidden");
   modeMenu.classList.remove("hidden");
@@ -319,4 +334,5 @@ document.addEventListener("keydown", (event) => {
 });
 
 resetGame("classic");
+updateDesktopControls();
 draw();
