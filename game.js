@@ -3,10 +3,15 @@ const context = canvas.getContext("2d");
 const scoreElement = document.querySelector("#score");
 const bonusTimerElement = document.querySelector("#bonus-timer");
 const menu = document.querySelector("#menu");
+const modeMenu = document.querySelector("#mode-menu");
 const gameOver = document.querySelector("#game-over");
 const finalScore = document.querySelector("#final-score");
+const batchButton = document.querySelector("#batch-button");
+const classicButton = document.querySelector("#classic-button");
 
 const gridSize = 24;
+const batchAppleCount = 10;
+const batchRoundsForBonus = 4;
 const cellSize = canvas.width / gridSize;
 const directions = {
   ArrowUp: { x: 0, y: -1 },
@@ -22,12 +27,15 @@ const directions = {
 let snake;
 let direction;
 let nextDirection;
-let apple;
+let apples;
 let bonus;
 let score;
 let nextBonusScore;
+let completedAppleRounds;
 let gameTimer;
 let gameState = "menu";
+let gameMode = "classic";
+let modeSelection = 0;
 const isTouchDevice =
   window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
 
@@ -44,19 +52,37 @@ function positionIsSnake(position) {
   return snake.some((part) => part.x === position.x && part.y === position.y);
 }
 
+function placeApples(count) {
+  const positions = [];
+  while (positions.length < count) {
+    const position = randomPosition();
+    if (
+      !positionIsSnake(position) &&
+      !positions.some((part) => part.x === position.x && part.y === position.y)
+    ) {
+      positions.push(position);
+    }
+  }
+  return positions;
+}
+
 function placeApple() {
   do {
-    apple = randomPosition();
-  } while (positionIsSnake(apple));
+    apples = [randomPosition()];
+  } while (positionIsSnake(apples[0]));
 }
 
 function placeBonus() {
   do {
     bonus = { ...randomPosition(), expiresAt: Date.now() + 8000 };
-  } while (positionIsSnake(bonus) || (bonus.x === apple.x && bonus.y === apple.y));
+  } while (
+    positionIsSnake(bonus) ||
+    apples.some((apple) => apple.x === bonus.x && apple.y === bonus.y)
+  );
 }
 
-function resetGame() {
+function resetGame(mode) {
+  gameMode = mode;
   snake = [
     { x: 12, y: 12 },
     { x: 11, y: 12 },
@@ -66,8 +92,13 @@ function resetGame() {
   nextDirection = direction;
   score = 0;
   nextBonusScore = 10;
+  completedAppleRounds = 0;
   bonus = null;
-  placeApple();
+  apples =
+    gameMode === "batch"
+      ? placeApples(batchAppleCount)
+      : [randomPosition()];
+  if (gameMode === "classic") placeApple();
   updateScore();
 }
 
@@ -112,7 +143,7 @@ function draw() {
     context.stroke();
   }
 
-  drawCell(apple, "#e65050", "A");
+  apples.forEach((apple) => drawCell(apple, "#e65050", "A"));
   if (bonus) drawCell(bonus, "#4d9dff", "O");
   snake.forEach((part, index) => drawCell(part, "#65d66f", index === 0 ? "@" : "#"));
 }
@@ -140,9 +171,18 @@ function tick() {
   }
 
   snake.unshift(newHead);
-  if (newHead.x === apple.x && newHead.y === apple.y) {
+  const appleIndex = apples.findIndex(
+    (apple) => newHead.x === apple.x && newHead.y === apple.y,
+  );
+  if (appleIndex !== -1) {
     score += 1;
-    placeApple();
+    apples.splice(appleIndex, 1);
+    if (gameMode === "classic") {
+      placeApple();
+    } else if (apples.length === 0) {
+      completedAppleRounds += 1;
+      apples = placeApples(batchAppleCount);
+    }
   } else if (bonus && newHead.x === bonus.x && newHead.y === bonus.y) {
     score += 5;
     bonus = null;
@@ -150,17 +190,29 @@ function tick() {
     snake.pop();
   }
 
-  if (!bonus && score >= nextBonusScore) {
+  if (
+    gameMode === "classic" &&
+    !bonus &&
+    score >= nextBonusScore
+  ) {
     placeBonus();
     nextBonusScore += 10;
+  } else if (
+    gameMode === "batch" &&
+    !bonus &&
+    completedAppleRounds >= batchRoundsForBonus
+  ) {
+    placeBonus();
+    completedAppleRounds = 0;
   }
   updateScore();
   draw();
 }
 
-function startGame() {
-  resetGame();
+function startGame(mode = gameMode) {
+  resetGame(mode);
   menu.classList.add("hidden");
+  modeMenu.classList.add("hidden");
   gameOver.classList.add("hidden");
   gameState = "playing";
   draw();
@@ -172,7 +224,18 @@ function showMenu() {
   clearInterval(gameTimer);
   gameState = "menu";
   gameOver.classList.add("hidden");
+  modeMenu.classList.add("hidden");
   menu.classList.remove("hidden");
+}
+
+function showModeMenu() {
+  clearInterval(gameTimer);
+  gameState = "mode-menu";
+  menu.classList.add("hidden");
+  gameOver.classList.add("hidden");
+  modeMenu.classList.remove("hidden");
+  modeSelection = 0;
+  batchButton.focus();
 }
 
 function changeDirection(key) {
@@ -183,9 +246,11 @@ function changeDirection(key) {
   }
 }
 
-document.querySelector("#start-button").addEventListener("click", startGame);
+document.querySelector("#start-button").addEventListener("click", showModeMenu);
 document.querySelector("#restart-button").addEventListener("click", startGame);
 document.querySelector("#menu-button").addEventListener("click", showMenu);
+batchButton.addEventListener("click", () => startGame("batch"));
+classicButton.addEventListener("click", () => startGame("classic"));
 
 document.querySelectorAll("[data-direction]").forEach((button) => {
   button.addEventListener("click", () => changeDirection(button.dataset.direction));
@@ -194,14 +259,32 @@ document.querySelectorAll("[data-direction]").forEach((button) => {
 document.addEventListener("keydown", (event) => {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (gameState === "menu") {
-    if (key === "e" || key === "Enter") startGame();
+    if (key === "e" || key === "Enter") showModeMenu();
+    if (key === "q" || key === "Escape") showMenu();
+    return;
+  }
+  if (gameState === "mode-menu") {
+    if (key === "1" || key === "b") startGame("batch");
+    if (key === "2" || key === "c") startGame("classic");
+    if (key === "ArrowUp" || key === "ArrowDown") {
+      modeSelection = modeSelection === 0 ? 1 : 0;
+      (modeSelection === 0 ? batchButton : classicButton).focus();
+      event.preventDefault();
+    }
+    if (key === "Enter") {
+      startGame(modeSelection === 0 ? "batch" : "classic");
+    }
     if (key === "q" || key === "Escape") showMenu();
     return;
   }
   if (gameState === "game-over") {
-    if (key === "r") startGame();
+    if (key === "r") startGame(gameMode);
     if (key === "m") showMenu();
     if (key === "q" || key === "Escape") showMenu();
+    return;
+  }
+  if (key === "m") {
+    showMenu();
     return;
   }
   if (directions[key]) {
@@ -210,5 +293,5 @@ document.addEventListener("keydown", (event) => {
   }
 });
 
-resetGame();
+resetGame("classic");
 draw();
