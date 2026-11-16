@@ -281,7 +281,10 @@ document.querySelectorAll("[data-direction]").forEach((button) => {
 document.addEventListener("keydown", (event) => {
   const key = event.key.length === 1 ? event.key.toLowerCase() : event.key;
   if (gameState === "menu") {
-    if (key === "e" || key === "Enter") showModeMenu();
+    if (key === "e" || key === "Enter") {
+      event.preventDefault();
+      showModeMenu();
+    }
     if (key === "q" || key === "Escape") showMenu();
     return;
   }
