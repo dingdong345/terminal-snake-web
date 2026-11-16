@@ -74,8 +74,14 @@ button:focus {
 }
 
 .help,
-.overlay p {
+.overlay p,
+.desktop-controls {
   color: #b7c5cf;
+}
+
+.desktop-controls {
+  margin: 0.75rem 0 0;
+  text-align: left;
 }
 
 .mobile-controls {
@@ -90,6 +96,10 @@ button:focus {
 
 body.touch-device .mobile-controls {
   display: block;
+}
+
+body.touch-device .desktop-controls {
+  display: none;
 }
 
 @media (max-width: 480px) {
