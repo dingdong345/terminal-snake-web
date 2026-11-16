@@ -2,7 +2,7 @@
 
 A standalone browser version of Snake with apples, score tracking, timed blue bonus balls, a menu, and phone-friendly touch controls.
 
-## Play now
+## Live demo
 
 Play online: https://terminal-snake-web.vercel.app/
 
@@ -26,6 +26,6 @@ On desktop:
 - **E** or **Enter**: Start the game
 - **R**: Restart after game over
 - **M**: Return to the menu
-- **Q** or **Esc**: Quit/return to the menu
+- **Q** or **Esc**: Return to the menu
 
-Collect red apples to grow the snake and gain 1 point. Every 10 points, a blue bonus ball appears for 15 seconds and gives 5 points.
+Collect red apples to grow the snake and gain 1 point. Every 10 points, a blue bonus ball appears for 8 seconds and gives 5 points.

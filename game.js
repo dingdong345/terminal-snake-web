@@ -52,7 +52,7 @@ function placeApple() {
 
 function placeBonus() {
   do {
-    bonus = { ...randomPosition(), expiresAt: Date.now() + 15000 };
+    bonus = { ...randomPosition(), expiresAt: Date.now() + 8000 };
   } while (positionIsSnake(bonus) || (bonus.x === apple.x && bonus.y === apple.y));
 }
 
@@ -186,7 +186,6 @@ function changeDirection(key) {
 document.querySelector("#start-button").addEventListener("click", startGame);
 document.querySelector("#restart-button").addEventListener("click", startGame);
 document.querySelector("#menu-button").addEventListener("click", showMenu);
-document.querySelector("#quit-button").addEventListener("click", showMenu);
 
 document.querySelectorAll("[data-direction]").forEach((button) => {
   button.addEventListener("click", () => changeDirection(button.dataset.direction));
