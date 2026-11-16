@@ -53,14 +53,36 @@ function positionIsSnake(position) {
 }
 
 function placeApples(count) {
+  const available = [];
+  for (let y = 0; y < gridSize; y += 1) {
+    for (let x = 0; x < gridSize; x += 1) {
+      const position = { x, y };
+      if (!positionIsSnake(position)) available.push(position);
+    }
+  }
+
+  available.sort(() => Math.random() - 0.5);
   const positions = [];
-  while (positions.length < count) {
-    const position = randomPosition();
-    if (
-      !positionIsSnake(position) &&
-      !positions.some((part) => part.x === position.x && part.y === position.y)
-    ) {
+  const isSpacedFromApples = (position) =>
+    positions.every(
+      (apple) =>
+        Math.max(
+          Math.abs(position.x - apple.x),
+          Math.abs(position.y - apple.y),
+        ) > 2,
+    );
+
+  for (const position of available) {
+    if (isSpacedFromApples(position)) {
       positions.push(position);
+      if (positions.length === count) return positions;
+    }
+  }
+
+  for (const position of available) {
+    if (!positions.some((apple) => apple.x === position.x && apple.y === position.y)) {
+      positions.push(position);
+      if (positions.length === count) break;
     }
   }
   return positions;
