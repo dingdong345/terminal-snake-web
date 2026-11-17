@@ -1,6 +1,7 @@
 const canvas = document.querySelector("#game");
 const context = canvas.getContext("2d");
 const scoreElement = document.querySelector("#score");
+const batchScoreElement = document.querySelector("#batch-score");
 const bonusTimerElement = document.querySelector("#bonus-timer");
 const menu = document.querySelector("#menu");
 const modeMenu = document.querySelector("#mode-menu");
@@ -33,6 +34,7 @@ let bonus;
 let score;
 let nextBonusScore;
 let completedAppleRounds;
+let completedBatches;
 let gameTimer;
 let gameState = "menu";
 let gameMode = "classic";
@@ -126,6 +128,7 @@ function resetGame(mode) {
   score = 0;
   nextBonusScore = 10;
   completedAppleRounds = 0;
+  completedBatches = 0;
   bonus = null;
   apples =
     gameMode === "batch"
@@ -137,6 +140,8 @@ function resetGame(mode) {
 
 function updateScore() {
   scoreElement.textContent = `Score: ${score}`;
+  batchScoreElement.textContent =
+    gameMode === "batch" ? `Batches: ${completedBatches}` : "";
   bonusTimerElement.textContent = bonus
     ? `Blue bonus: ${Math.max(0, Math.ceil((bonus.expiresAt - Date.now()) / 1000))}s`
     : "";
@@ -215,6 +220,7 @@ function tick() {
       placeApple();
     } else if (apples.length === 0) {
       completedAppleRounds += 1;
+      completedBatches += 1;
       apples = placeApples(batchAppleCount);
     }
   } else if (bonus && newHead.x === bonus.x && newHead.y === bonus.y) {

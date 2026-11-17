@@ -31,7 +31,8 @@ On desktop:
 - **Q** or **Esc**: Return to the menu
 
 Batch Collect has 10 red apples at a time, keeping at least a two-tile gap
-between apples when space allows; collecting all 10 starts the next round, and
-after 4 completed rounds a blue bonus ball appears for 8 seconds.
+between apples when space allows; collecting all 10 starts the next batch, and
+the scoreboard shows how many batches you have completed. After 4 completed
+batches a blue bonus ball appears for 8 seconds.
 Classic has one apple at a time and shows a bonus every 10 points. Apples give
 1 point and bonuses give 5 points.
